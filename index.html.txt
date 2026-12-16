@@ -1,0 +1,675 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>吉蜂蒸餃｜互動式行銷與評論分析儀表板</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #fdf8f5;
+      color: #2d2420;
+    }
+    .tab-btn.active {
+      background-color: #8c3b2b;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(140, 59, 43, 0.25);
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #efe4dd;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(45, 36, 32, 0.04);
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-[#7c2d12] via-[#9a3412] to-[#b45309] text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-amber-200 text-xs font-semibold tracking-wider uppercase">
+          <span>台中東區 40 年老字號</span>
+          <span>•</span>
+          <span>Marketing & Sentiment Analytics</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold mt-1">吉蜂蒸餃｜互動式行銷分析儀表板</h1>
+        <p class="text-sm text-amber-100/90 mt-1">整合 250 筆會員評論情緒、3 大消費關注因素（篇數）、負評改善追蹤、STP 策略與目標顧客人物誌</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchTab('overview')" id="btn-overview" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium transition">總覽與情緒分析</button>
+        <button onclick="switchTab('painpoints')" id="btn-painpoints" class="tab-btn bg-white/15 hover:bg-white/25 text-white px-4 py-2 rounded-lg text-sm font-medium transition">負評痛點與改善</button>
+        <button onclick="switchTab('stp')" id="btn-stp" class="tab-btn bg-white/15 hover:bg-white/25 text-white px-4 py-2 rounded-lg text-sm font-medium transition">STP 區隔與文案</button>
+        <button onclick="switchTab('persona')" id="btn-persona" class="tab-btn bg-white/15 hover:bg-white/25 text-white px-4 py-2 rounded-lg text-sm font-medium transition">顧客人物誌</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <!-- KPI Row -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card p-5">
+        <p class="text-xs font-medium text-stone-500">分析評論總數</p>
+        <div class="flex items-baseline justify-between mt-2">
+          <span class="text-3xl font-bold text-[#7c2d12]">250</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">100% 已分類</span>
+        </div>
+        <p class="text-xs text-stone-500 mt-2">資料來源：吉蜂蒸餃評論情緒分析</p>
+      </div>
+
+      <div class="card p-5">
+        <p class="text-xs font-medium text-stone-500">正面評價佔比</p>
+        <div class="flex items-baseline justify-between mt-2">
+          <span class="text-3xl font-bold text-emerald-700">64.4%</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium">161 筆正面</span>
+        </div>
+        <p class="text-xs text-stone-500 mt-2">中立 20.0% (50) ｜ 負面 15.6% (39)</p>
+      </div>
+
+      <div class="card p-5">
+        <p class="text-xs font-medium text-stone-500">最大負評痛點</p>
+        <div class="flex items-baseline justify-between mt-2">
+          <span class="text-xl font-bold text-red-700">內用環境與清潔</span>
+          <span class="text-sm font-bold text-red-700">38.5%</span>
+        </div>
+        <p class="text-xs text-stone-500 mt-2">佔負評 15 / 39 筆（悶熱、座位較擠）</p>
+      </div>
+
+      <div class="card p-5">
+        <p class="text-xs font-medium text-stone-500">核心主力客群 (STP)</p>
+        <div class="flex items-baseline justify-between mt-2">
+          <span class="text-xl font-bold text-[#7c2d12]">嗜辣現蒸老饕</span>
+          <span class="text-sm font-bold text-[#7c2d12]">48.1%</span>
+        </div>
+        <p class="text-xs text-stone-500 mt-2">聲量 102 筆｜正面評價率高達 83.3%</p>
+      </div>
+    </section>
+
+    <!-- TAB 1: Overview & Sentiment -->
+    <section id="tab-overview" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-6">
+          <h2 class="text-lg font-bold text-stone-800">評論情緒分布（250 筆）</h2>
+          <p class="text-xs text-stone-500 mb-4">滑鼠移至區塊可檢視詳細筆數與百分比</p>
+          <div class="h-72 flex items-center justify-center">
+            <canvas id="sentimentChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card p-6">
+          <div class="mb-4">
+            <h2 class="text-lg font-bold text-stone-800">消費者 3 大關注因素佔比</h2>
+            <p class="text-xs text-stone-500">依不重複評論篇數統計（共 250 篇，合計 100.0%）</p>
+          </div>
+          <div class="h-72">
+            <canvas id="factorsChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Review Explorer -->
+      <div class="card p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-stone-800">代表性會員評論檢索器</h2>
+            <p class="text-xs text-stone-500">可依情緒分類篩選或輸入關鍵字（如：辣油、冷氣、排隊、酸辣湯）即時搜尋</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="reviewSearch" type="text" placeholder="搜尋評論關鍵字..." oninput="renderReviews()" class="px-3 py-1.5 text-sm border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#9a3412]" />
+            <select id="sentimentFilter" onchange="renderReviews()" class="px-3 py-1.5 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#9a3412]">
+              <option value="全部">全部情緒</option>
+              <option value="正面">正面</option>
+              <option value="中立">中立</option>
+              <option value="負面">負面</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-[#f5ebe4] text-[#5c2b1e]">
+                <th class="py-2.5 px-3 rounded-tl-lg w-16">編號</th>
+                <th class="py-2.5 px-3">會員評論內容</th>
+                <th class="py-2.5 px-3 rounded-tr-lg w-24 text-center">情緒分類</th>
+              </tr>
+            </thead>
+            <tbody id="reviewTableBody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Pain Points & Solutions -->
+    <section id="tab-painpoints" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="card p-6 lg:col-span-1">
+          <h2 class="text-lg font-bold text-stone-800 mb-1">負面評論 3 大痛點佔比</h2>
+          <p class="text-xs text-stone-500 mb-4">共 39 筆負面評論歸納結果</p>
+          <div class="h-64">
+            <canvas id="painChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card p-6 lg:col-span-2 flex flex-col justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-stone-800 mb-3">痛點摘要與顧客提醒</h2>
+            <div class="space-y-3 text-sm">
+              <div class="p-3 rounded-lg bg-red-50/70 border border-red-100">
+                <div class="font-semibold text-red-900">1. 內用環境舒適度與清潔不足（15 筆｜38.5%）</div>
+                <p class="text-stone-600 mt-1">主要反映夏天無冷氣悶熱、座位較擠與併桌、桌面清潔需加強。建議夏季可優先選擇外帶。</p>
+              </div>
+              <div class="p-3 rounded-lg bg-amber-50/70 border border-amber-100">
+                <div class="font-semibold text-amber-900">2. 尖峰排隊等候與點餐動線混亂（13 筆｜33.3%）</div>
+                <p class="text-stone-600 mt-1">尖峰時段候餐 15–30 分鐘、內用與外帶動線重疊、電話與現場單混雜。</p>
+              </div>
+              <div class="p-3 rounded-lg bg-orange-50/70 border border-orange-100">
+                <div class="font-semibold text-orange-900">3. 餐點品質穩定度與外帶打包疏失（11 筆｜28.2%）</div>
+                <p class="text-stone-600 mt-1">偶有外帶蒸餃黏盒破皮、漏附辣油醬料包或酸辣湯勾芡偏濃之情形。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4" id="painpointCards"></div>
+    </section>
+
+    <!-- TAB 3: STP Segmentation & Marketing -->
+    <section id="tab-stp" class="hidden space-y-6">
+      <div class="card p-6">
+        <h2 class="text-lg font-bold text-stone-800 mb-1">STP 三大消費者市場區隔聲量與滿意度對比</h2>
+        <p class="text-xs text-stone-500 mb-4">共 212 筆符合 STP 特徵之評論統計（百分比為客群聲量佔比與各自正面評價率）</p>
+        <div class="h-64">
+          <canvas id="stpChart"></canvas>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="stpCards"></div>
+      <div class="card p-6" id="stpDetailPanel"></div>
+    </section>
+
+    <!-- TAB 4: Target Personas -->
+    <section id="tab-persona" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="personaCards"></div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-stone-900 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+    已複製到剪貼簿！
+  </div>
+
+  <script>
+    const reviewsData = [
+      { id: 1, text: "價格非常佛心，現蒸皮薄帶肉汁，搭配老闆自製辣油與蒜泥味道更豐富，是高CP值的銅板美食。", sentiment: "正面" },
+      { id: 2, text: "從逢甲時期吃到大智路，40年老店的味道一直都沒變，蒸餃一口一個剛剛好。", sentiment: "正面" },
+      { id: 3, text: "酸辣湯濃稠開胃且料多實在，冬天喝一碗配蒸餃真的很滿足。", sentiment: "正面" },
+      { id: 4, text: "味道還不錯，不過一籠份量比較精緻，食量大的人建議直接點兩籠才吃得飽。", sentiment: "中立" },
+      { id: 5, text: "夏天中午來吃真的太熱了，店內沒有冷氣只有電風扇，吃熱騰騰的蒸餃滿頭大汗。", sentiment: "負面" },
+      { id: 6, text: "銅板價就能吃到的美味蒸餃，外皮Q彈不軟爛，沾蒜泥醬油超級涮嘴！", sentiment: "正面" },
+      { id: 7, text: "老闆動作很俐落，雖然客人多但翻桌率算快，不用等太久就能吃到熱呼呼的蒸餃。", sentiment: "正面" },
+      { id: 8, text: "大智路附近汽車不太好停，騎機車來買外帶會比較方便。", sentiment: "中立" },
+      { id: 9, text: "內餡肥瘦適中走清爽路線，吃多了也不會覺得油膩，非常適合當晚餐。", sentiment: "正面" },
+      { id: 10, text: "排隊人潮很多的時候要等比較久，趕時間的話建議先打電話預訂或避開尖峰。", sentiment: "負面" },
+      { id: 11, text: "自製辣油香氣十足又不會死辣，一定要加一點試試看，整個層次都不一樣。", sentiment: "正面" },
+      { id: 12, text: "品項非常單純，就是招牌蒸餃跟幾樣湯品，想吃多種麵食的話選擇比較少。", sentiment: "中立" },
+      { id: 13, text: "豬肉餡鮮甜沒有腥味，皮薄到隱約看得到裡面的餡料，現蒸出來就是好吃。", sentiment: "正面" },
+      { id: 14, text: "今天外帶回家發現有兩顆蒸餃皮黏在紙盒上破掉了，湯汁流出來有點可惜。", sentiment: "負面" },
+      { id: 15, text: "學生時期最愛的平價美食，這麼多年過去價格還是很親民，CP值無可挑剔。", sentiment: "正面" },
+      { id: 16, text: "酸辣湯勾芡稍微濃了一點，個人比較喜歡清爽一點的湯頭，但配料給得很有誠意。", sentiment: "中立" },
+      { id: 17, text: "每次經過大智路都忍不住進來吃一籠，蒸餃皮薄餡香，百吃不厭。", sentiment: "正面" },
+      { id: 18, text: "店面是傳統小吃攤的風格，環境簡單乾淨，純粹來吃個便飯很可以。", sentiment: "中立" },
+      { id: 19, text: "玉米濃湯香甜順口，小朋友很喜歡喝，搭配蒸餃剛好解決一餐。", sentiment: "正面" },
+      { id: 20, text: "尖峰時段內用座位比較擠，併桌是常態，如果介意用餐空間的話建議外帶。", sentiment: "負面" }
+    ];
+
+    const painpointsData = [
+      {
+        category: "內用環境舒適度與清潔不足",
+        count: 15,
+        pct: "38.5%",
+        priority: "高",
+        status: "進行中",
+        rootCause: "老店面空間有限且未配置冷氣，僅靠電風扇難以散熱；尖峰時段翻桌率高，清潔人力應接不暇導致桌面油膩與地板濕滑。",
+        reply: "感謝您的寶貴回饋！對於店內高溫與清潔不足影響您的用餐體驗，我們深感抱歉。門市已立即加強每桌翻桌擦拭與地板巡檢防滑，並正積極規劃降溫設備增設方案，期待能為您提供更舒適的用餐環境。",
+        shortTerm: "1. 規定每組客人離席後確實以清潔劑擦拭桌面並巡檢地板。\n2. 增設工業循環扇或移動式水冷扇，並於尖峰時段引導顧客多加利用外帶。",
+        longTerm: "1. 評估並加裝變頻冷氣及門簾隔絕熱氣。\n2. 重新規劃座位動線與桌距，並鋪設防滑地墊提升安全性與舒適度。"
+      },
+      {
+        category: "尖峰排隊等候與點餐動線混亂",
+        count: 13,
+        pct: "33.3%",
+        priority: "高",
+        status: "進行中",
+        rootCause: "內用、外帶與電話預訂共用單一櫃檯，缺乏明確動線區隔與號碼叫號機制，導致尖峰時段出餐順序混亂與服務態度急躁。",
+        reply: "非常抱歉讓您在尖峰時段久候且感到動線混亂！我們已著手區分「內用候位」與「外帶取餐」排隊動線，並將導入號碼牌叫號與專人接聽預訂制度，以確保出餐順序與服務品質，感謝您的體諒與指教。",
+        shortTerm: "1. 櫃檯前設置明顯地貼與立牌區分「內用點餐」與「外帶取餐」。\n2. 導入簡易手寫或電子叫號牌，統一現場與電話訂單出餐序號。",
+        longTerm: "1. 導入線上預訂／LINE 點餐系統分流尖峰現場人潮。\n2. 尖峰時段增派一名專職人員負責叫號、打包與引導動線。"
+      },
+      {
+        category: "餐點品質穩定度與外帶打包疏失",
+        count: 11,
+        pct: "28.2%",
+        priority: "中",
+        status: "待處理",
+        rootCause: "蒸煮時間未依鍋次微調導致蒸餃皮濕軟或偏硬；外帶紙盒未墊防黏層易破皮，且忙中出錯漏附辣油醬料包或酸辣湯勾芡比例不一。",
+        reply: "很抱歉本次餐點品質與外帶打包未能達到您的期待！我們已立即檢討蒸煮計時與出餐雙重確認流程，並將在外帶盒加墊防黏烘焙紙，確保每份蒸餃與醬料完整送達。歡迎隨時向我們反應，我們將竭誠為您補服務。",
+        shortTerm: "1. 外帶紙盒底部全面加墊防黏烘焙紙，避免蒸餃黏盒破皮。\n2. 建立外帶打包「醬料／辣油／餐具」出餐前雙重核對清單。",
+        longTerm: "1. 制定蒸煮標準計時器作業與酸辣湯勾芡標準勺量 SOP。\n2. 定期辦理廚房人員品質稽核，維持各時段餐點穩定度。"
+      }
+    ];
+
+    const stpData = [
+      {
+        id: "S1",
+        name: "高CP值小資與學生外食族",
+        count: 54,
+        pct: "25.5%",
+        posRate: "79.6%",
+        priority: "P2｜穩定擴散經營",
+        status: "已上線",
+        target: "重視價格親民、銅板美食與飽足感，多為台中東區／火車站周邊學生、上班族及月底省錢族，講求「吃飽不傷荷包」。",
+        positioning: "東區平價國民美食首選：用銅板價就能享受到 40 年老字號手工現蒸的飽足美味。",
+        strategy: "1. 推出「兩籠蒸餃＋一碗湯」百元有找飽足套餐。\n2. 針對學生證或平日離峰時段提供加量／加湯優惠。\n3. 強調高 CP 值與銅板價，於 Google 地圖與 Dcard／PTT 學生板口碑擴散。",
+        combo: "雙籠滿足套餐：招牌鮮肉蒸餃 2 籠 + 酸辣湯（或貢丸湯）1 碗",
+        poster: "【海報主視覺】熱氣騰騰的雙層蒸籠特寫搭配大字銅板價標籤。\n【主標題】「百元有找！40年老店雙籠飽足神組合」\n【副標】皮薄餡多不傷荷包，學生與小資族的月底救星！",
+        social: "🔥 月底荷包告急？來吉蜂蒸餃就對了！\n銅板價點兩籠招牌現蒸蒸餃＋料多實在酸辣湯，直接飽到天靈蓋！不用花大錢也能享受傳承 40 年的台中在地好味道～\n📍 台中市東區大智路（近火車站後站）\n#台中美食 #東區銅板美食 #吉蜂蒸餃 #高CP值 #學生最愛"
+      },
+      {
+        id: "S2",
+        name: "重口味嗜辣與現蒸品質老饕",
+        count: 102,
+        pct: "48.1%",
+        posRate: "83.3%",
+        priority: "P1｜核心主力維護",
+        status: "設計中",
+        target: "對食物風味與口感要求高，喜愛現蒸皮薄帶肉汁、Q彈外皮，並特別推崇店家自製辣油、蒜泥醬油與料多濃郁的酸辣湯。",
+        positioning: "傳承 40 年的極致現蒸工藝：主打薄皮鎖汁與獨家靈魂辣油蒜泥，征服老饕挑剔味蕾。",
+        strategy: "1. 推出「靈魂辣油／蒜泥特製沾醬」瓶裝加購或外帶多附優惠。\n2. 強調手工現包現蒸、高麗菜脆甜與豬肉鮮香黃金比例。\n3. 透過美食部落客與 Reels 短影音拍攝「咬開爆汁與淋辣油」特寫。",
+        combo: "老饕銷魂組合：招牌蒸餃 1 籠 + 料多酸辣湯 1 碗 + 特製辣油蒜泥雙醬",
+        poster: "【海報主視覺】微距拍攝晶瑩薄皮蒸餃夾起瞬間，旁附鮮紅自製辣油與蒜泥碟。\n【主標題】「一口入魂！40年現蒸薄皮與獨家辣油的極致對話」\n【副標】從逢甲吃到大智路，老饕指定必加的靈魂美味。",
+        social: "🥢 真正懂吃的老饕，來吉蜂一定這樣點！\n現包現蒸的薄皮蒸餃，一口咬下鮮甜肉汁立刻在嘴裡散開，再淋上一匙老闆自製「銷魂香辣油＋蒜泥醬油」，最後配一碗筍絲豆腐滿滿的酸辣湯～這就是台中 40 年不敗的古早味！\n#台中蒸餃 #吉蜂蒸餃 #靈魂辣油 #現蒸美食 #台中老店"
+      },
+      {
+        id: "S3",
+        name: "講求效率的通勤與家庭外帶族",
+        count: 56,
+        pct: "26.4%",
+        posRate: "41.1%",
+        priority: "P1｜痛點搶救優先",
+        status: "規劃中",
+        target: "鄰近台中火車站後站之通勤族、周邊住戶與親子家庭，重視出餐速度、外帶便利性、免排隊久候與小朋友喜愛的口味（如玉米濃湯）。",
+        positioning: "後站最快速便利的家庭餐桌救星：免久候電話預訂外帶，輕鬆把熱騰騰老店美味帶回家。",
+        strategy: "1. 推廣「電話／LINE 提前預訂、到店免等快取」分流服務。\n2. 強化外帶防黏烘焙紙與醬料雙重核對，確保外帶品質不打折。\n3. 設計親子家庭分享盒，搭配小朋友最愛的香甜玉米濃湯。",
+        combo: "親子快取分享餐：招牌蒸餃 3 籠 + 香甜玉米濃湯 2 碗（外帶防黏盒裝）",
+        poster: "【海報主視覺】溫馨家庭餐桌擺滿防黏盒裝蒸餃與玉米濃湯，右上角標示電話預約 QR Code。\n【主標題】「下班免排隊！電話預訂 3 分鐘快取熱騰騰美味」\n【副標】火車站後站順路帶著走，全家人與小朋友都愛的好滋味。",
+        social: "🚗 下班接小孩、搭車趕時間不想排隊嗎？\n吉蜂蒸餃就在台中火車站後站旁，提前一通電話預訂，到店免久候直接提走熱騰騰現蒸蒸餃！外帶盒貼心加墊防黏紙，再帶兩碗小朋友最愛的香甜玉米濃湯，今晚全家晚餐輕鬆搞定！\n#台中外帶美食 #台中火車站後站 #吉蜂蒸餃 #親子晚餐 #免排隊攻略"
+      }
+    ];
+
+    const personasData = [
+      {
+        id: "P1",
+        title: "高CP值省錢大學生「阿豪」",
+        stp: "S1｜高CP值小資與學生外食族",
+        share: "25.5%",
+        posRate: "79.6%",
+        demo: "21 歲、中興大學大三生、居住台中東區租屋處、月生活費約 8,000–10,000 元",
+        lifestyle: "平日課後或月底荷包吃緊時，與室友騎機車至大智路解決午晚餐，重視快速吃飽。",
+        needs: "銅板價就能吃飽且不失美味、距離學校與租屋處近、不用花大錢也能享受熱騰騰手工現蒸餐點。",
+        spend: "招牌鮮肉蒸餃 2 籠 + 酸辣湯（或貢丸湯）1 碗；平均客單價約 90–120 元",
+        pain: "單籠份量對男生較精巧、尖峰時段需排隊等候、汽車不好停（但騎車方便）。",
+        channels: "Dcard 台中版、PTT 台中版、Google 地圖評論、Instagram 美食限動",
+        quote: "「月底省錢救星！點兩籠蒸餃配一碗料多酸辣湯，百元出頭就能吃超飽。」",
+        hook: "主打「百元有找雙籠飽足神組合」與學生離峰加湯優惠，透過 Dcard/IG 銅板美食口碑擴散。"
+      },
+      {
+        id: "P2",
+        title: "重口味嗜辣老饕「陳大哥」",
+        stp: "S2｜重口味嗜辣與現蒸品質老饕",
+        share: "48.1%",
+        posRate: "83.3%",
+        demo: "42 歲、台中在地資深工程師／業務、從逢甲時期吃到大智路、注重傳統美食工藝",
+        lifestyle: "週末或下班後專程騎車前來解饞，喜歡在現場品嚐剛出爐的現蒸薄皮口感與特製醬料。",
+        needs: "追求 40 年老店傳承的現包現蒸薄皮爆汁口感，特別迷戀店家自製香辣油與蒜泥醬油的靈魂風味。",
+        spend: "招牌蒸餃 1–2 籠 + 料多酸辣湯 1 碗 + 大量自製辣油與蒜泥；平均客單價約 110–140 元",
+        pain: "夏天店內無冷氣較悶熱、尖峰併桌擁擠、偶爾擔心外帶失去現蒸最佳口感。",
+        channels: "Google 地圖在地嚮導評論、Facebook 台中美食社團、Instagram Reels / YouTube Shorts",
+        quote: "「吃吉蜂一定要加老闆自製辣油跟蒜泥！皮薄有肉汁，這才是台中 40 年古早味。」",
+        hook: "拍攝「咬開爆汁＋淋靈魂辣油」短影音特寫，強調 40 年手工現蒸工藝與特製雙醬加購優惠。"
+      },
+      {
+        id: "P3",
+        title: "講求效率通勤媽媽「林太太」",
+        stp: "S3｜講求效率的通勤與家庭外帶族",
+        share: "26.4%",
+        posRate: "41.1%",
+        demo: "36 歲、台中火車站周邊上班族兼雙寶媽、每天下班接小孩後順路採買全家晚餐",
+        lifestyle: "平日傍晚 5:30–6:30 通勤返家途中，習慣先打電話預訂外帶，到店快速取餐回家給家人吃。",
+        needs: "出餐快速免久候、外帶包裝不黏盒破皮、餐點口味溫和且有小朋友愛喝的香甜玉米濃湯。",
+        spend: "招牌蒸餃 3 籠 + 香甜玉米濃湯 2 碗（外帶）；平均客單價約 200–250 元",
+        pain: "尖峰時間現場排隊動線混亂、外帶紙盒怕蒸餃黏底破皮、擔心忙中漏附醬料或餐具。",
+        channels: "LINE 官方帳號／電話預訂、Google 地圖營業時間查詢、地方媽媽 Facebook 社團",
+        quote: "「下班接小孩趕時間，先打電話訂好直接拿走最方便，玉米濃湯小朋友超愛喝！」",
+        hook: "主推「電話／LINE 提前預訂 3 分鐘快取」與外帶防黏烘焙紙、親子分享餐組合。"
+      }
+    ];
+
+    let activeStpIndex = 1;
+
+    function switchTab(tab) {
+      ['overview', 'painpoints', 'stp', 'persona'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`btn-${t}`);
+        btn.classList.remove('active');
+        btn.classList.add('bg-white/15', 'text-white');
+      });
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`btn-${tab}`);
+      activeBtn.classList.add('active');
+      activeBtn.classList.remove('bg-white/15');
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        const toast = document.getElementById('toast');
+        toast.classList.remove('opacity-0');
+        setTimeout(() => toast.classList.add('opacity-0'), 2000);
+      });
+    }
+
+    function renderReviews() {
+      const keyword = document.getElementById('reviewSearch').value.trim();
+      const filter = document.getElementById('sentimentFilter').value;
+      const tbody = document.getElementById('reviewTableBody');
+
+      const filtered = reviewsData.filter(r => {
+        const matchSentiment = filter === '全部' || r.sentiment === filter;
+        const matchKeyword = !keyword || r.text.includes(keyword);
+        return matchSentiment && matchKeyword;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-stone-400">查無符合條件的評論</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const badgeClass = r.sentiment === '正面'
+          ? 'bg-emerald-100 text-emerald-800'
+          : r.sentiment === '中立'
+            ? 'bg-amber-100 text-amber-800'
+            : 'bg-red-100 text-red-800';
+        return `
+          <tr class="hover:bg-amber-50/40 transition">
+            <td class="py-3 px-3 font-medium text-stone-500">#${r.id}</td>
+            <td class="py-3 px-3 text-stone-700 leading-relaxed">${r.text}</td>
+            <td class="py-3 px-3 text-center">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass}">${r.sentiment}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderPainpoints() {
+      const container = document.getElementById('painpointCards');
+      container.innerHTML = painpointsData.map((p, idx) => {
+        const priorityColor = p.priority === '高' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800';
+        const statusColor = p.status === '進行中' ? 'bg-blue-100 text-blue-800' : 'bg-stone-200 text-stone-700';
+        return `
+          <div class="card p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-stone-100">
+              <div class="flex items-center gap-3">
+                <span class="text-lg font-bold text-[#7c2d12]">${p.category}</span>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700">${p.count} 筆 (${p.pct})</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${priorityColor}">優先順序：${p.priority}</span>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${statusColor}">狀態：${p.status}</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4 text-sm">
+              <div class="space-y-3">
+                <div>
+                  <h4 class="font-semibold text-stone-700 mb-1">問題根因分析</h4>
+                  <p class="text-stone-600 leading-relaxed">${p.rootCause}</p>
+                </div>
+                <div class="p-3.5 rounded-lg bg-[#fdf8f5] border border-[#efe4dd]">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <h4 class="font-semibold text-[#7c2d12]">企業官方回覆範本</h4>
+                    <button onclick="copyText(painpointsData[${idx}].reply)" class="text-xs px-2.5 py-1 rounded bg-[#8c3b2b] hover:bg-[#7c2d12] text-white transition">一鍵複製</button>
+                  </div>
+                  <p class="text-stone-700 leading-relaxed">${p.reply}</p>
+                </div>
+              </div>
+              <div class="space-y-3">
+                <div class="p-3.5 rounded-lg bg-stone-50 border border-stone-200/70">
+                  <h4 class="font-semibold text-stone-800 mb-1">短期即時改善方案</h4>
+                  <p class="text-stone-600 whitespace-pre-line leading-relaxed">${p.shortTerm}</p>
+                </div>
+                <div class="p-3.5 rounded-lg bg-stone-50 border border-stone-200/70">
+                  <h4 class="font-semibold text-stone-800 mb-1">中長期結構改善方案</h4>
+                  <p class="text-stone-600 whitespace-pre-line leading-relaxed">${p.longTerm}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStp() {
+      const cards = document.getElementById('stpCards');
+      cards.innerHTML = stpData.map((s, idx) => {
+        const isActive = idx === activeStpIndex;
+        const borderClass = isActive ? 'ring-2 ring-[#8c3b2b] bg-amber-50/40' : 'hover:bg-stone-50';
+        const statusClass = s.status === '已上線' ? 'bg-emerald-100 text-emerald-800' : s.status === '設計中' ? 'bg-amber-100 text-amber-800' : 'bg-stone-200 text-stone-700';
+        return `
+          <button onclick="selectStp(${idx})" class="card p-5 text-left transition ${borderClass}">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-[#8c3b2b] text-white">${s.id}</span>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${statusClass}">${s.status}</span>
+            </div>
+            <h3 class="text-base font-bold text-stone-800 mt-3">${s.name}</h3>
+            <div class="mt-2 flex items-baseline justify-between">
+              <div>
+                <span class="text-2xl font-bold text-[#7c2d12]">${s.pct}</span>
+                <span class="text-xs text-stone-500 ml-1">(${s.count} 筆)</span>
+              </div>
+              <span class="text-xs font-medium text-emerald-700">正面率 ${s.posRate}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const s = stpData[activeStpIndex];
+      document.getElementById('stpDetailPanel').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-stone-100">
+          <div>
+            <span class="text-xs font-semibold text-[#8c3b2b] uppercase">${s.id} 客群行銷企劃書 ｜ ${s.priority}</span>
+            <h3 class="text-xl font-bold text-stone-800 mt-0.5">${s.name}</h3>
+          </div>
+          <span class="text-sm font-semibold text-[#7c2d12] bg-amber-100 px-3 py-1 rounded-full">${s.combo}</span>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-5 text-sm">
+          <div class="space-y-4">
+            <div>
+              <h4 class="font-semibold text-stone-700 mb-1">目標客群特徵與需求 (Targeting)</h4>
+              <p class="text-stone-600 leading-relaxed">${s.target}</p>
+            </div>
+            <div>
+              <h4 class="font-semibold text-stone-700 mb-1">品牌市場定位 (Positioning)</h4>
+              <p class="text-stone-700 font-medium leading-relaxed">${s.positioning}</p>
+            </div>
+            <div>
+              <h4 class="font-semibold text-stone-700 mb-1">行銷策略與推廣重點</h4>
+              <p class="text-stone-600 whitespace-pre-line leading-relaxed">${s.strategy}</p>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl bg-[#fdf8f5] border border-[#efe4dd]">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="font-semibold text-[#7c2d12]">行銷海報設計概念與文案</h4>
+                <button onclick="copyText(stpData[${activeStpIndex}].poster)" class="text-xs px-2.5 py-1 rounded bg-[#8c3b2b] hover:bg-[#7c2d12] text-white transition">複製文案</button>
+              </div>
+              <p class="text-stone-700 whitespace-pre-line leading-relaxed">${s.poster}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-stone-50 border border-stone-200/80">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="font-semibold text-stone-800">社群貼文文案 (FB / IG / Threads)</h4>
+                <button onclick="copyText(stpData[${activeStpIndex}].social)" class="text-xs px-2.5 py-1 rounded bg-stone-800 hover:bg-stone-700 text-white transition">複製貼文</button>
+              </div>
+              <p class="text-stone-700 whitespace-pre-line leading-relaxed">${s.social}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectStp(idx) {
+      activeStpIndex = idx;
+      renderStp();
+    }
+
+    function renderPersonas() {
+      const container = document.getElementById('personaCards');
+      container.innerHTML = personasData.map(p => {
+        const rateColor = parseFloat(p.posRate) >= 75 ? 'text-emerald-700 bg-emerald-100' : 'text-red-700 bg-red-100';
+        return `
+          <div class="card p-6 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#8c3b2b] text-white">${p.id}</span>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${rateColor}">正面評價率 ${p.posRate}</span>
+              </div>
+              <h3 class="text-lg font-bold text-stone-800 mt-3">${p.title}</h3>
+              <p class="text-xs text-[#9a3412] font-medium mt-0.5">${p.stp}（聲量佔比 ${p.share}）</p>
+
+              <blockquote class="mt-4 p-3 rounded-lg bg-[#fdf8f5] border-l-4 border-[#8c3b2b] text-xs italic text-stone-700 leading-relaxed">
+                ${p.quote}
+              </blockquote>
+
+              <div class="mt-4 space-y-2.5 text-xs text-stone-600 leading-relaxed">
+                <div><span class="font-semibold text-stone-800">基本特徵：</span>${p.demo}</div>
+                <div><span class="font-semibold text-stone-800">消費場景：</span>${p.lifestyle}</div>
+                <div><span class="font-semibold text-stone-800">核心需求：</span>${p.needs}</div>
+                <div><span class="font-semibold text-stone-800">點餐偏好：</span>${p.spend}</div>
+                <div><span class="font-semibold text-stone-800">主要痛點：</span>${p.pain}</div>
+                <div><span class="font-semibold text-stone-800">接觸管道：</span>${p.channels}</div>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-stone-100 text-xs">
+              <div class="font-semibold text-[#7c2d12]">行銷溝通切入點</div>
+              <p class="text-stone-700 mt-1 leading-relaxed">${p.hook}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function initCharts() {
+      new Chart(document.getElementById('sentimentChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['正面 (161 筆 / 64.4%)', '中立 (50 筆 / 20.0%)', '負面 (39 筆 / 15.6%)'],
+          datasets: [{
+            data: [161, 50, 39],
+            backgroundColor: ['#15803d', '#d97706', '#b91c1c'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { family: 'Noto Sans TC' } } }
+          }
+        }
+      });
+
+      new Chart(document.getElementById('factorsChart'), {
+        type: 'bar',
+        data: {
+          labels: ['用餐環境與等候時間 (102篇)', '餐點口味與品質 (101篇)', '價格與CP值 (47篇)'],
+          datasets: [{
+            label: '所佔百分比 (%)',
+            data: [40.8, 40.4, 18.8],
+            backgroundColor: ['#8c3b2b', '#c26d3a', '#e0a96d'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { max: 50, ticks: { callback: v => v + '%' } } },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      new Chart(document.getElementById('painChart'), {
+        type: 'bar',
+        data: {
+          labels: ['內用環境與清潔', '排隊與動線混亂', '品質與外帶疏失'],
+          datasets: [{
+            label: '負評佔比 (%)',
+            data: [38.5, 33.3, 28.2],
+            backgroundColor: ['#b91c1c', '#d97706', '#ea580c'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { max: 50, ticks: { callback: v => v + '%' } } },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      new Chart(document.getElementById('stpChart'), {
+        type: 'bar',
+        data: {
+          labels: ['重口味嗜辣與現蒸品質老饕', '講求效率的通勤與家庭外帶族', '高CP值小資與學生外食族'],
+          datasets: [
+            {
+              label: '客群聲量佔比 (%)',
+              data: [48.1, 26.4, 25.5],
+              backgroundColor: '#8c3b2b',
+              borderRadius: 6
+            },
+            {
+              label: '正面評價率 (%)',
+              data: [83.3, 41.1, 79.6],
+              backgroundColor: '#15803d',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { max: 100, ticks: { callback: v => v + '%' } } },
+          plugins: { legend: { position: 'bottom', labels: { font: { family: 'Noto Sans TC' } } } }
+        }
+      });
+    }
+
+    renderReviews();
+    renderPainpoints();
+    renderStp();
+    renderPersonas();
+    initCharts();
+  </script>
+</body>
+</html>
+
+```
+
